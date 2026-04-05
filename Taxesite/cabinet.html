@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Личный кабинет — Перевозчик Онлайн</title>
+    <style>
+        :root {
+            --bg: #e8edf2;
+            --surface: #fdfdfd;
+            --surface-2: #f6f8fa;
+            --text: #1c2529;
+            --text-muted: #5c6b73;
+            --border: rgba(28, 37, 41, 0.08);
+            --shadow: 0 4px 24px rgba(28, 37, 41, 0.06);
+            --radius: 16px;
+            --radius-sm: 12px;
+            --accent: #3d7a8c;
+            --accent-soft: #d8ecef;
+            --accent-text: #1f4d5a;
+            --header-from: #3d6b7a;
+            --header-to: #2d5563;
+        }
+
+        body.role-driver {
+            --accent: #2f7d6f;
+            --accent-soft: #d4ede8;
+            --accent-text: #1a5248;
+            --header-from: #2d6f63;
+            --header-to: #1e4d45;
+        }
+
+        body.role-passenger {
+            --accent: #4a6eb5;
+            --accent-soft: #e4eaf7;
+            --accent-text: #2e4670;
+            --header-from: #4a6eb5;
+            --header-to: #3a5590;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .cabinet-header {
+            background: linear-gradient(135deg, var(--header-from) 0%, var(--header-to) 100%);
+            color: #fff;
+            padding: 28px 20px 36px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+        }
+
+        .header-inner {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 20px;
+            justify-content: space-between;
+        }
+
+        .user-row {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.22);
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .user-text h1 {
+            margin: 0 0 8px;
+            font-size: clamp(1.35rem, 4vw, 1.65rem);
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        .user-text .welcome {
+            opacity: 0.92;
+            font-weight: 400;
+        }
+
+        .role-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+        }
+
+        .header-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .header-nav a {
+            color: #fff;
+            text-decoration: none;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: background 0.2s ease;
+        }
+
+        .header-nav a:hover {
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        .shell {
+            max-width: 900px;
+            margin: -24px auto 0;
+            padding: 0 20px 48px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .grid {
+            display: grid;
+            gap: 20px;
+            grid-template-columns: 1fr;
+        }
+
+        @media (min-width: 720px) {
+            .grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .grid .span-full {
+                grid-column: 1 / -1;
+            }
+            .grid .phone-panel {
+                grid-column: 1 / -1;
+            }
+        }
+
+        .panel {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 22px 24px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .panel h2 {
+            margin: 0 0 6px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .panel .panel-title {
+            margin: 0 0 18px;
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--text);
+            letter-spacing: -0.02em;
+        }
+
+        .phone-panel {
+            text-align: center;
+            padding: 28px 24px;
+            background: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
+            border: 1px solid var(--border);
+        }
+
+        .phone-panel .hint {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .phone-panel .number {
+            font-size: clamp(1.5rem, 5vw, 2rem);
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            color: var(--accent-text);
+        }
+
+        .phone-panel a.number {
+            text-decoration: none;
+            color: var(--accent);
+        }
+
+        .phone-panel a.number:hover {
+            text-decoration: underline;
+        }
+
+        .rows {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 15px;
+        }
+
+        .row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .row:first-of-type {
+            padding-top: 0;
+        }
+
+        .row span:first-child {
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .row b {
+            font-weight: 600;
+            text-align: right;
+            word-break: break-word;
+            color: var(--text);
+        }
+
+        .info-list {
+            margin: 0;
+            padding-left: 20px;
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.65;
+        }
+
+        .info-list li {
+            margin-bottom: 8px;
+        }
+
+        .info-list li:last-child {
+            margin-bottom: 0;
+        }
+
+        .tip-box {
+            margin-top: 16px;
+            padding: 14px 16px;
+            border-radius: var(--radius-sm);
+            background: var(--accent-soft);
+            color: var(--accent-text);
+            font-size: 14px;
+            line-height: 1.55;
+        }
+
+        .tip-box strong {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            opacity: 0.9;
+        }
+
+        .actions-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 24px;
+            padding-top: 8px;
+        }
+
+        .btn {
+            padding: 12px 22px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.06);
+        }
+
+        .btn-ghost {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-ghost:hover {
+            background: var(--surface-2);
+        }
+
+        .btn-danger {
+            background: #c45c5c;
+            color: #fff;
+        }
+
+        .btn-danger:hover {
+            filter: brightness(1.05);
+        }
+
+        .link-inline {
+            display: inline-flex;
+            align-items: center;
+            padding: 12px 22px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            background: var(--accent-soft);
+            color: var(--accent-text);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .link-inline:hover {
+            filter: brightness(0.97);
+        }
+
+        .footer-note {
+            margin-top: 28px;
+            text-align: center;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .footer-note a {
+            color: var(--accent);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .footer-note a:hover {
+            text-decoration: underline;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        .zayavka-panel {
+            background: linear-gradient(180deg, #fffef0 0%, #fff9d6 50%, #fff3b0 100%);
+            border: 2px solid #e6c200;
+            box-shadow: 0 8px 28px rgba(230, 194, 0, 0.2);
+        }
+
+        .zayavka-panel h2 {
+            color: #7a6200;
+        }
+
+        .zayavka-panel .panel-title {
+            color: #4a3d00;
+        }
+
+        .zayavka-route-hint {
+            margin: 0 0 18px;
+            font-size: 14px;
+            color: #5c4f10;
+            line-height: 1.55;
+        }
+
+        .zayavka-form .field {
+            margin-bottom: 16px;
+        }
+
+        .zayavka-form label.field-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #4a3d00;
+            margin-bottom: 6px;
+        }
+
+        .zayavka-form select,
+        .zayavka-form input[type="text"] {
+            width: 100%;
+            max-width: 400px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid #d4bc00;
+            background: #fffef5;
+            color: #1c2529;
+            font-size: 15px;
+            font-family: inherit;
+        }
+
+        .zayavka-form select:focus,
+        .zayavka-form input:focus {
+            outline: 2px solid #e6c200;
+            outline-offset: 1px;
+        }
+
+        .zayavka-round {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .zayavka-round label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            color: #3d3500;
+        }
+
+        .zayavka-form .form-error {
+            color: #b00020;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .btn-zayavka {
+            margin-top: 8px;
+            padding: 12px 24px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            font-family: inherit;
+            background: linear-gradient(180deg, #ffd000, #e6b800);
+            color: #1a1a1a;
+            box-shadow: 0 4px 14px rgba(230, 184, 0, 0.45);
+        }
+
+        .btn-zayavka:hover {
+            filter: brightness(1.05);
+        }
+
+        .driver-requests-panel .request-card {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 16px 18px;
+            margin-bottom: 12px;
+            font-size: 15px;
+        }
+
+        .driver-requests-panel .request-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .driver-requests-panel .request-card strong {
+            color: var(--text);
+        }
+
+        .driver-requests-panel .request-meta {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        .requests-empty {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+
+        .requests-empty[hidden] {
+            display: none !important;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: rgba(28, 37, 41, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s ease, visibility 0.2s ease;
+        }
+
+        .modal-overlay.is-open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-box {
+            background: #fffef5;
+            border: 2px solid #e6c200;
+            border-radius: 18px;
+            padding: 28px 32px;
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+            transform: scale(0.96);
+            transition: transform 0.2s ease;
+        }
+
+        .modal-overlay.is-open .modal-box {
+            transform: scale(1);
+        }
+
+        .modal-box p {
+            margin: 0 0 20px;
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #4a3d00;
+            line-height: 1.45;
+        }
+
+        .modal-box .btn {
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+
+<header class="cabinet-header">
+    <div class="header-inner">
+        <div class="user-row">
+            <div class="avatar" id="user-avatar" aria-hidden="true">?</div>
+            <div class="user-text">
+                <h1><span class="welcome">Здравствуйте,</span> <span id="user-name"></span></h1>
+                <span class="role-badge" id="role-badge">Пассажир</span>
+            </div>
+        </div>
+        <nav class="header-nav" aria-label="Быстрые ссылки">
+            <a href="index1.html">Главная</a>
+            <a href="information.html">Автопарк</a>
+        </nav>
+    </div>
+</header>
+
+<main class="shell">
+    <div class="grid">
+        <section class="panel phone-panel span-full">
+            <h2>Контакт</h2>
+            <p class="panel-title">Ваш номер телефона</p>
+            <p class="hint">Указан при регистрации — по нему с вами можно связаться</p>
+            <a class="number" id="user-phone-link" href="#"></a>
+        </section>
+
+        <section class="panel">
+            <h2>Профиль</h2>
+            <p class="panel-title">Данные аккаунта</p>
+            <div class="rows">
+                <div class="row"><span>Логин</span><b id="user-login"></b></div>
+                <div class="row"><span>Роль</span><b id="user-role"></b></div>
+                <div class="row"><span>Тариф</span><b id="user-plan"></b></div>
+                <div class="row"><span>Email</span><b id="user-email"></b></div>
+                <div class="row"><span>Телефон</span><b id="user-phone-text"></b></div>
+            </div>
+        </section>
+
+        <section class="panel" id="driver-panel" hidden>
+            <h2>Персоналу</h2>
+            <p class="panel-title">Рабочий кабинет</p>
+            <ul class="info-list">
+                <li>Используйте контакты на главной для связи с пассажирами и диспетчером.</li>
+                <li>Актуальный список машин и годов выпуска — в разделе «Автопарк».</li>
+                <li>При смене телефона зарегистрируйте новый аккаунт или сообщите администратору.</li>
+            </ul>
+            <div class="tip-box">
+                <strong>Совет</strong>
+                Перед выходом на линию проверьте, что в личном кабинете отображается верный номер — его видят клиенты при подтверждении заказа.
+            </div>
+        </section>
+
+        <section class="panel" id="passenger-panel" hidden>
+            <h2>Пассажиру</h2>
+            <p class="panel-title">Комфортная поездка</p>
+            <ul class="info-list">
+                <li>Заказ и уточнение деталей — по телефону или мессенджерам с главной страницы.</li>
+                <li>В разделе «Автопарк» можно посмотреть фотографии доступных автомобилей.</li>
+                <li>Сохраняйте этот кабинет в закладках, чтобы быстро найти контакты перевозчика.</li>
+            </ul>
+            <div class="tip-box">
+                <strong>Безопасность</strong>
+                Не передавайте пароль от аккаунта третьим лицам. При подозрительных сообщениях звоните только по номеру с сайта.
+            </div>
+        </section>
+
+        <section class="panel zayavka-panel span-full" id="zayavka" hidden>
+            <h2>Заявка</h2>
+            <p class="panel-title">Бронирование поездки</p>
+            <p class="zayavka-route-hint">Маршрут Благовещенск — Февральск: по пути возможна высадка и посадка в населённых пунктах (в том числе Свободный, Белогорск). Из Благовещенска отправления в 6:00 и 15:00, из Февральска — в 8:30 и 15:00.</p>
+            <form class="zayavka-form" id="booking-form" novalidate>
+                <div class="field">
+                    <label class="field-label" for="bf-from">Откуда</label>
+                    <select id="bf-from" name="from" required>
+                        <option value="">Выберите пункт</option>
+                        <option value="Свободный">Свободный</option>
+                        <option value="Благовещенск">Благовещенск</option>
+                        <option value="Февральск">Февральск</option>
+                        <option value="Белогорск">Белогорск</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label class="field-label" for="bf-to">Куда</label>
+                    <select id="bf-to" name="to" required>
+                        <option value="">Выберите пункт</option>
+                        <option value="Свободный">Свободный</option>
+                        <option value="Благовещенск">Благовещенск</option>
+                        <option value="Февральск">Февральск</option>
+                        <option value="Белогорск">Белогорск</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <span class="field-label">Тип поездки</span>
+                    <div class="zayavka-round">
+                        <label><input type="radio" name="bf-round" value="one" checked> Только туда</label>
+                        <label><input type="radio" name="bf-round" value="round"> Туда и обратно</label>
+                    </div>
+                </div>
+                <div class="field">
+                    <label class="field-label" for="bf-time">Время рейса</label>
+                    <select id="bf-time" name="time" required>
+                        <option value="">Сначала выберите «Откуда»</option>
+                    </select>
+                </div>
+                <div class="form-error" id="booking-form-error" hidden></div>
+                <button type="submit" class="btn-zayavka" id="booking-submit-btn">Отправить заявку</button>
+            </form>
+        </section>
+
+        <section class="panel driver-requests-panel span-full" id="driver-requests" hidden>
+            <h2>Заявки пассажиров</h2>
+            <p class="panel-title">Бронирования</p>
+            <div id="driver-requests-list"></div>
+            <p class="requests-empty" id="driver-requests-empty">Пока нет заявок.</p>
+        </section>
+    </div>
+
+    <div class="actions-bar">
+        <button type="button" class="btn btn-danger" onclick="logout()">Выйти из аккаунта</button>
+        <a class="link-inline" href="index1.html">На главную сайта</a>
+    </div>
+
+    <p class="footer-note">
+        Диспетчер: <a href="tel:89098108010">89098108010</a>
+    </p>
+</main>
+
+<div class="modal-overlay" id="booking-thanks-modal" role="dialog" aria-modal="false" aria-labelledby="booking-thanks-text" aria-hidden="true">
+    <div class="modal-box">
+        <p id="booking-thanks-text">Благодарим за заявку, ожидайте звонка</p>
+        <button type="button" class="btn btn-primary" id="booking-thanks-close">Понятно</button>
+    </div>
+</div>
+
+<script>
+    function getUsers() {
+        return JSON.parse(localStorage.getItem('users') || '{}');
+    }
+
+    function digitsOnly(s) {
+        return String(s || '').replace(/\D/g, '');
+    }
+
+    function formatRuPhone(digits) {
+        const d = digitsOnly(digits);
+        if (d.length === 11 && d.startsWith('7')) {
+            const rest = d.slice(1);
+            return '+7 (' + rest.slice(0, 3) + ') ' + rest.slice(3, 6) + '-' + rest.slice(6, 8) + '-' + rest.slice(8, 10);
+        }
+        if (d.length === 10) {
+            return '+7 (' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6, 8) + '-' + d.slice(8, 10);
+        }
+        return digits ? String(digits).trim() : '—';
+    }
+
+    function telHref(phone) {
+        const d = digitsOnly(phone);
+        if (d.length === 11 && d.startsWith('7')) return 'tel:+' + d;
+        if (d.length === 10) return 'tel:+7' + d;
+        return 'tel:' + (phone || '');
+    }
+
+    function logout() {
+        localStorage.removeItem('currentUser');
+        window.location.href = 'index1.html';
+    }
+
+    function apiBookingsUrl() {
+        var o = window.location.origin;
+        if (!o || o === 'null') return '/api/bookings';
+        return o + '/api/bookings';
+    }
+
+    async function fetchBookingsFromApi() {
+        var res = await fetch(apiBookingsUrl(), { credentials: 'same-origin' });
+        if (!res.ok) throw new Error('load');
+        return res.json();
+    }
+
+    function getTripBookingsLocal() {
+        try {
+            var raw = localStorage.getItem('tripBookings');
+            var arr = raw ? JSON.parse(raw) : [];
+            return Array.isArray(arr) ? arr : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function saveTripBookingsLocal(list) {
+        localStorage.setItem('tripBookings', JSON.stringify(list));
+    }
+
+    function appendTripBookingLocal(entry) {
+        var all = getTripBookingsLocal();
+        all.push(entry);
+        saveTripBookingsLocal(all);
+    }
+
+    var TRIP_CITIES = ['Свободный', 'Благовещенск', 'Февральск', 'Белогорск'];
+
+    function tripTimeOptionsForFrom(fromCity) {
+        var opts = [];
+        if (fromCity === 'Благовещенск') {
+            opts.push({ value: '06:00|Благовещенск', label: '06:00 — отправление из Благовещенска' });
+            opts.push({ value: '15:00|Благовещенск', label: '15:00 — отправление из Благовещенска' });
+        } else if (fromCity === 'Февральск') {
+            opts.push({ value: '08:30|Февральск', label: '08:30 — отправление из Февральска' });
+            opts.push({ value: '15:00|Февральск', label: '15:00 — отправление из Февральска' });
+        } else if (fromCity === 'Свободный' || fromCity === 'Белогорск') {
+            opts.push({ value: '06:00|Благовещенск', label: '06:00 — рейс из Благовещенска (посадка по маршруту)' });
+            opts.push({ value: '15:00|Благовещенск', label: '15:00 — рейс из Благовещенска (посадка по маршруту)' });
+            opts.push({ value: '08:30|Февральск', label: '08:30 — рейс из Февральска (посадка по маршруту)' });
+            opts.push({ value: '15:00|Февральск', label: '15:00 — рейс из Февральска (посадка по маршруту)' });
+        }
+        return opts;
+    }
+
+    function fillTripTimeSelect(fromCity) {
+        var sel = document.getElementById('bf-time');
+        if (!sel) return;
+        sel.innerHTML = '';
+        var options = tripTimeOptionsForFrom(fromCity);
+        if (!options.length) {
+            var ph = document.createElement('option');
+            ph.value = '';
+            ph.textContent = 'Сначала выберите «Откуда»';
+            sel.appendChild(ph);
+            return;
+        }
+        var first = document.createElement('option');
+        first.value = '';
+        first.textContent = 'Выберите время';
+        sel.appendChild(first);
+        options.forEach(function (o) {
+            var opt = document.createElement('option');
+            opt.value = o.value;
+            opt.textContent = o.label;
+            sel.appendChild(opt);
+        });
+    }
+
+    function formatBookingTimeDisplay(stored) {
+        if (!stored || stored.indexOf('|') === -1) return stored || '—';
+        var parts = stored.split('|');
+        return parts[0] + ' (рейс из ' + parts[1] + ')';
+    }
+
+    function openBookingThanksModal() {
+        var modal = document.getElementById('booking-thanks-modal');
+        if (!modal) return;
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-modal', 'true');
+        modal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeBookingThanksModal() {
+        var modal = document.getElementById('booking-thanks-modal');
+        if (!modal) return;
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-modal', 'false');
+        modal.setAttribute('aria-hidden', 'true');
+    }
+
+    function renderDriverRequests(bookings) {
+        var listEl = document.getElementById('driver-requests-list');
+        var emptyEl = document.getElementById('driver-requests-empty');
+        if (!listEl || !emptyEl) return;
+
+        listEl.innerHTML = '';
+
+        if (!bookings || !bookings.length) {
+            emptyEl.hidden = false;
+            return;
+        }
+        emptyEl.hidden = true;
+
+        bookings.forEach(function (b) {
+            var u = getUsers()[b.passenger] || {};
+            var phoneRaw = b.phone || u.phone || '';
+            var phoneDisp = phoneRaw ? formatRuPhone(phoneRaw) : '—';
+            var card = document.createElement('div');
+            card.className = 'request-card';
+            var tripType = b.roundTrip ? 'Туда и обратно' : 'Только туда';
+            card.innerHTML =
+                '<strong>' + (b.passenger || '—') + '</strong> — тел. ' + phoneDisp +
+                '<br>Откуда: ' + (b.from || '—') + ' → Куда: ' + (b.to || '—') +
+                '<br>Время: ' + formatBookingTimeDisplay(b.departureSlot) +
+                '<br>Тип: ' + tripType +
+                '<div class="request-meta">Заявка от ' + (b.createdAt || '') + '</div>';
+            listEl.appendChild(card);
+        });
+    }
+
+    async function loadAndRenderDriverRequests() {
+        var listEl = document.getElementById('driver-requests-list');
+        var emptyEl = document.getElementById('driver-requests-empty');
+        if (!listEl || !emptyEl) return;
+        emptyEl.textContent = 'Загрузка…';
+        emptyEl.hidden = false;
+        listEl.innerHTML = '';
+        try {
+            var bookings = await fetchBookingsFromApi();
+            emptyEl.textContent = 'Пока нет заявок.';
+            renderDriverRequests(bookings);
+        } catch (e) {
+            emptyEl.textContent = 'Пока нет заявок.';
+            var local = getTripBookingsLocal().slice().sort(function (a, b) {
+                return (Number(b.id) || 0) - (Number(a.id) || 0);
+            });
+            renderDriverRequests(local);
+        }
+    }
+
+    window.onload = function () {
+        var user = localStorage.getItem('currentUser');
+        var users = getUsers();
+        if (!user || !users[user]) {
+            if (location.hash === '#zayavka') {
+                sessionStorage.setItem('postLoginRedirect', 'cabinet.html#zayavka');
+            }
+            window.location.href = 'index1.html';
+            return;
+        }
+
+        var u = users[user];
+        var role = u.role || 'passenger';
+        var isStaffCabinet = role === 'owner' || role === 'dispatcher' || role === 'driver';
+
+        document.body.classList.remove('role-driver', 'role-passenger');
+        document.body.classList.add(isStaffCabinet ? 'role-driver' : 'role-passenger');
+
+        document.getElementById('user-name').textContent = user;
+        document.getElementById('user-login').textContent = user;
+        document.getElementById('user-plan').textContent = u.plan || '—';
+        document.getElementById('user-email').textContent = u.email || '—';
+
+        var roleLabel = 'Пассажир';
+        if (role === 'owner') roleLabel = 'Главный';
+        else if (role === 'dispatcher') roleLabel = 'Диспетчер';
+        else if (role === 'driver') roleLabel = 'Водитель';
+        document.getElementById('user-role').textContent = roleLabel;
+        document.getElementById('role-badge').textContent = roleLabel;
+
+        var initial = (user.trim().charAt(0) || '?').toUpperCase();
+        document.getElementById('user-avatar').textContent = initial;
+
+        var rawPhone = u.phone || '';
+        var display = rawPhone ? formatRuPhone(rawPhone) : '—';
+        document.getElementById('user-phone-text').textContent = display;
+
+        var link = document.getElementById('user-phone-link');
+        if (rawPhone && digitsOnly(rawPhone).length >= 10) {
+            link.textContent = display;
+            link.href = telHref(rawPhone);
+            link.style.pointerEvents = '';
+            link.style.color = '';
+        } else {
+            link.textContent = display;
+            link.removeAttribute('href');
+            link.style.pointerEvents = 'none';
+            link.style.color = 'var(--text)';
+        }
+
+        document.getElementById('driver-panel').hidden = !isStaffCabinet;
+        document.getElementById('passenger-panel').hidden = isStaffCabinet;
+
+        var zayavkaSection = document.getElementById('zayavka');
+        var driverReqSection = document.getElementById('driver-requests');
+        if (zayavkaSection) zayavkaSection.hidden = isStaffCabinet;
+        if (driverReqSection) {
+            driverReqSection.hidden = !isStaffCabinet;
+            if (isStaffCabinet) loadAndRenderDriverRequests();
+        }
+
+        var bfFrom = document.getElementById('bf-from');
+        if (bfFrom && !isStaffCabinet) {
+            bfFrom.addEventListener('change', function () {
+                fillTripTimeSelect(bfFrom.value);
+                document.getElementById('booking-form-error').hidden = true;
+            });
+            fillTripTimeSelect(bfFrom.value);
+        }
+
+        var bookingForm = document.getElementById('booking-form');
+        if (bookingForm && !isStaffCabinet) {
+            bookingForm.addEventListener('submit', function (ev) {
+                ev.preventDefault();
+                var errEl = document.getElementById('booking-form-error');
+                var submitBtn = document.getElementById('booking-submit-btn');
+                var fromVal = document.getElementById('bf-from').value;
+                var toVal = document.getElementById('bf-to').value;
+                var timeVal = document.getElementById('bf-time').value;
+                var roundEl = document.querySelector('input[name="bf-round"]:checked');
+                var roundTrip = roundEl && roundEl.value === 'round';
+
+                if (!fromVal || !toVal) {
+                    errEl.textContent = 'Укажите пункт отправления и назначения.';
+                    errEl.hidden = false;
+                    return;
+                }
+                if (fromVal === toVal) {
+                    errEl.textContent = '«Откуда» и «Куда» не должны совпадать.';
+                    errEl.hidden = false;
+                    return;
+                }
+                if (TRIP_CITIES.indexOf(fromVal) === -1 || TRIP_CITIES.indexOf(toVal) === -1) {
+                    errEl.textContent = 'Выберите населённые пункты из списка.';
+                    errEl.hidden = false;
+                    return;
+                }
+                if (!timeVal) {
+                    errEl.textContent = 'Выберите время рейса.';
+                    errEl.hidden = false;
+                    return;
+                }
+
+                var allowed = tripTimeOptionsForFrom(fromVal).some(function (o) { return o.value === timeVal; });
+                if (!allowed) {
+                    errEl.textContent = 'Выберите корректное время для выбранного пункта отправления.';
+                    errEl.hidden = false;
+                    return;
+                }
+
+                errEl.hidden = true;
+
+                var phoneDigits = (users[user] && users[user].phone) ? String(users[user].phone).replace(/\D/g, '') : '';
+
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Отправка…';
+                }
+
+                function saveLocalAndThanks() {
+                    var now = new Date();
+                    appendTripBookingLocal({
+                        id: now.getTime(),
+                        passenger: user,
+                        from: fromVal,
+                        to: toVal,
+                        roundTrip: roundTrip,
+                        departureSlot: timeVal,
+                        phone: phoneDigits,
+                        createdAt: now.toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' })
+                    });
+                    bookingForm.reset();
+                    fillTripTimeSelect('');
+                    openBookingThanksModal();
+                }
+
+                fetch(apiBookingsUrl(), {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        passenger: user,
+                        from: fromVal,
+                        to: toVal,
+                        roundTrip: roundTrip,
+                        departureSlot: timeVal,
+                        phone: phoneDigits
+                    })
+                })
+                    .then(function (res) {
+                        return res.json().then(function (data) {
+                            if (!res.ok) throw new Error((data && data.error) || 'Ошибка сервера');
+                            return data;
+                        });
+                    })
+                    .then(function () {
+                        bookingForm.reset();
+                        fillTripTimeSelect('');
+                        openBookingThanksModal();
+                    })
+                    .catch(function () {
+                        saveLocalAndThanks();
+                    })
+                    .finally(function () {
+                        if (submitBtn) {
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = 'Отправить заявку';
+                        }
+                    });
+            });
+        }
+
+        var thanksClose = document.getElementById('booking-thanks-close');
+        var thanksModal = document.getElementById('booking-thanks-modal');
+        if (thanksClose) thanksClose.addEventListener('click', closeBookingThanksModal);
+        if (thanksModal) {
+            thanksModal.addEventListener('click', function (e) {
+                if (e.target === thanksModal) closeBookingThanksModal();
+            });
+        }
+
+        if (location.hash === '#zayavka' && zayavkaSection && !isStaffCabinet) {
+            setTimeout(function () {
+                zayavkaSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+    };
+</script>
+</body>
+</html>

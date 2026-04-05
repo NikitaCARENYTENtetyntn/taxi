@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Перевозчик Онлайн</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            font-family: Arial, sans-serif;
+            color: #ffffff;
+            background: #000;
+        }
+
+        .hero-bg {
+            position: fixed;
+            inset: 0;
+            background: url('background.jpg') center/cover no-repeat;
+            z-index: 0;
+        }
+
+        .site-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 14px 20px;
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.04));
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .site-nav .nav-link {
+            color: #fff;
+            text-decoration: none;
+            padding: 8px 20px;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 15px;
+            opacity: 0.95;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65), 0 0 18px rgba(0, 0, 0, 0.35);
+            transition: opacity 0.2s ease, background 0.2s ease;
+        }
+
+        .site-nav .nav-link:hover {
+            opacity: 1;
+            background: transparent;
+        }
+
+        .site-nav .nav-link-active {
+            background: rgba(255, 208, 0, 0.22);
+            color: #ffd000;
+            opacity: 1;
+        }
+
+        .logged-strip {
+            position: fixed;
+            top: 56px;
+            left: 0;
+            right: 0;
+            z-index: 9;
+            text-align: center;
+            padding: 10px 16px;
+            font-size: 15px;
+            font-weight: 600;
+            background: transparent;
+            color: #fff;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 2px 14px rgba(0, 0, 0, 0.65);
+            border-bottom: none;
+        }
+
+        .logged-strip strong {
+            text-shadow: inherit;
+            font-weight: 800;
+        }
+
+        .logged-strip a {
+            color: #ffeb66;
+            font-weight: 700;
+            margin: 0 10px;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 2px 12px rgba(0, 0, 0, 0.6);
+        }
+
+        .logged-strip button {
+            margin-left: 8px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            cursor: pointer;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        .logged-strip button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .page {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 32px;
+            min-height: 100vh;
+            padding: 88px 20px 32px;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 760px;
+            background: rgba(0, 0, 0, 0.68);
+            border: 1px solid rgba(255,255,255,0.18);
+            border-radius: 24px;
+            padding: 32px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        .cabinet-card {
+            max-width: 420px;
+        }
+
+        .cabinet-card h2 {
+            margin: 0 0 18px;
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: 0.03em;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85), 0 1px 2px rgba(0, 0, 0, 0.9);
+        }
+
+        .cabinet-card label {
+            display: inline-block;
+            text-align: left;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 15px;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+        }
+
+        .cabinet-card input {
+            margin-top: 6px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.35);
+            background: rgba(255,255,255,0.14);
+            color: #fff;
+            width: 100%;
+            max-width: 280px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        .cabinet-card input::placeholder {
+            color: rgba(255, 255, 255, 0.55);
+        }
+
+        .cabinet-card button {
+            margin-top: 8px;
+            padding: 11px 20px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 15px;
+            background: linear-gradient(180deg, #ffd000, #e6b800);
+            color: #1a1a1a;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+        }
+
+        .cabinet-card button:hover {
+            filter: brightness(1.06);
+        }
+
+        .auth-tabs {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .auth-tab {
+            flex: 1;
+            max-width: 170px;
+            padding: 10px 14px;
+            border-radius: 999px;
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            font-family: inherit;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+        }
+
+        .auth-tab-active {
+            background: rgba(255, 208, 0, 0.32);
+            border-color: #ffd000;
+            color: #ffeb66;
+        }
+
+        .role-block {
+            text-align: left;
+            max-width: 280px;
+            margin: 0 auto 16px;
+        }
+
+        .role-title {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+        }
+
+        .checkbox-line {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 8px 0;
+            cursor: pointer;
+            text-align: left;
+            font-size: 15px;
+            color: #ffffff;
+            font-weight: 600;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+        }
+
+        .checkbox-line input {
+            width: auto;
+            max-width: none;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .login-hint {
+            margin: 8px auto 14px;
+            max-width: 280px;
+            font-size: 13px;
+            color: #e8e8e8;
+            line-height: 1.45;
+            font-weight: 500;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 36px;
+            letter-spacing: 1px;
+            font-weight: 800;
+            color: #fff;
+            text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.9);
+        }
+
+        p.subtitle {
+            margin: 12px 0 30px;
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: 600;
+            text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8), 0 2px 16px rgba(0, 0, 0, 0.45);
+        }
+
+        .phone {
+            display: inline-block;
+            margin-bottom: 30px;
+            font-size: 34px;
+            font-weight: 800;
+            color: #ffdd33;
+            text-decoration: none;
+            text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85), 0 1px 2px rgba(0, 0, 0, 0.9);
+        }
+
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        .btn {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 16px 28px;
+            border: 1px solid rgba(0,0,0,0.75);
+            border-radius: 999px;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 15px;
+            color: #fff;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease, opacity 0.2s ease;
+            box-shadow: 0 10px 24px rgba(0,0,0,0.22);
+            backdrop-filter: blur(6px);
+        }
+
+        .btn-icon {
+            width: 20px;
+            height: 20px;
+            object-fit: contain;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 18px 36px rgba(0,0,0,0.24);
+        }
+
+        .btn-call::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.85);
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 14px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            transform-origin: center bottom;
+        }
+
+        .btn-call:hover::after {
+            opacity: 1;
+            transform: translateX(-50%) translateY(-6px);
+        }
+
+        .btn-book {
+            background: linear-gradient(135deg, #ffe566, #ffd000);
+            color: #1a1a1a;
+            border: 1px solid rgba(0,0,0,0.2);
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+        }
+        .btn-book:hover {
+            background: linear-gradient(135deg, #fff089, #ffdd33);
+        }
+        .btn-call {
+            background: #ffd000;
+            color: #000;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.25);
+        }
+        .btn-whatsapp {
+            background: #25d366;
+            color: #000;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        .btn-telegram {
+            background: #0088cc;
+            color: #fff;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+        }
+        .btn-messenger {
+            background: linear-gradient(135deg, #3a4edd, #8f48d9);
+            color: #fff;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+        }
+
+        .price {
+            margin-top: 32px;
+            font-size: 20px;
+            font-weight: 600;
+            color: #ffffff;
+            text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
+        }
+
+        .price strong {
+            color: #ffdd33;
+            font-size: 28px;
+            font-weight: 800;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+        }
+
+        body.is-logged .page {
+            padding-top: 132px;
+        }
+
+        @media (max-width: 600px) {
+            .card { padding: 24px; }
+            .btn { width: 100%; }
+            body.is-logged .page {
+                padding-top: 140px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="site-nav" aria-label="Разделы сайта">
+    <a href="index1.html" class="nav-link nav-link-active">Главная</a>
+    <a href="information.html" class="nav-link">Информация</a>
+    <a href="cabinet.html" class="nav-link" id="nav-cabinet" style="display:none;">Личный кабинет</a>
+</nav>
+
+<div class="hero-bg"></div>
+
+<div id="logged-strip" class="logged-strip" style="display:none;" role="status">
+    Вы вошли как <strong id="logged-name"></strong>.
+    <a href="cabinet.html">Открыть кабинет</a>
+    <button type="button" onclick="localStorage.removeItem('currentUser'); location.reload();">Выйти</button>
+</div>
+
+<div class="page">
+    <div class="card cabinet-card">
+        <h2 id="cabinet-card-title">Личный кабинет</h2>
+        <div class="auth-tabs" role="tablist" aria-label="Тип входа">
+            <button type="button" class="auth-tab auth-tab-active" id="tab-passenger" data-tab="passenger" onclick="switchAuthTab('passenger')" role="tab" aria-selected="true">Пассажир</button>
+            <button type="button" class="auth-tab" id="tab-staff" data-tab="staff" onclick="switchAuthTab('staff')" role="tab" aria-selected="false">Персонал</button>
+        </div>
+
+        <div id="passenger-auth">
+            <div id="login-form">
+                <label>Имя пользователя:<br>
+                    <input type="text" id="username" placeholder="Введите имя" autocomplete="username">
+                </label><br><br>
+                <label>Пароль:<br>
+                    <input type="password" id="password" placeholder="Введите пароль" autocomplete="current-password">
+                </label><br><br>
+                <button type="button" onclick="loginPassenger()">Войти</button>
+                <button type="button" id="goto-register" onclick="showRegister()">Регистрация</button>
+                <div id="login-error" style="color:#ff6b6b; margin-top:10px;"></div>
+            </div>
+            <div id="register-form" style="display:none;">
+                <h2>Регистрация пассажира</h2>
+                <p class="login-hint">Регистрация только для пассажиров. Вход сотрудников — во вкладке «Персонал».</p>
+                <label>Имя пользователя:<br>
+                    <input type="text" id="register-username" placeholder="Введите имя" autocomplete="username">
+                </label><br><br>
+                <label>Пароль:<br>
+                    <input type="password" id="register-password" placeholder="Придумайте пароль" autocomplete="new-password">
+                </label><br><br>
+                <label>Email:<br>
+                    <input type="email" id="register-email" placeholder="Введите email" autocomplete="email">
+                </label><br><br>
+                <label>Номер телефона:<br>
+                    <input type="tel" id="register-phone" placeholder="+7 909 810 80 10" autocomplete="tel">
+                </label><br><br>
+                <button type="button" onclick="register()">Зарегистрироваться</button>
+                <button type="button" onclick="showLogin()">У меня уже есть аккаунт</button>
+                <div id="register-error" style="color:#ff6b6b; margin-top:10px;"></div>
+                <div id="register-success" style="color:#69db7c; margin-top:8px;"></div>
+            </div>
+        </div>
+
+        <div id="staff-auth" style="display:none;">
+            <h2 style="margin-top:0;">Вход для персонала</h2>
+            <p class="login-hint">Только главный и диспетчеры. Логины и пароли выдаёт владелец; самостоятельная регистрация недоступна.</p>
+            <label>Логин:<br>
+                <input type="text" id="staff-username" placeholder="Логин" autocomplete="username">
+            </label><br><br>
+            <label>Пароль:<br>
+                <input type="password" id="staff-password" placeholder="Пароль" autocomplete="current-password">
+            </label><br><br>
+            <button type="button" onclick="loginStaff()">Войти</button>
+            <div id="staff-login-error" style="color:#ff6b6b; margin-top:10px;"></div>
+        </div>
+    </div>
+
+    <div class="buttons">
+        <a class="btn btn-book" href="cabinet.html#zayavka">🚌 Забронировать поездку</a>
+        <a class="btn btn-call" href="tel:89098108010" data-tooltip="89098108010">📞 Позвонить</a>
+        <a class="btn btn-whatsapp" href="https://wa.me/79098108010" target="_blank" rel="noopener">💬 WhatsApp</a>
+        <a class="btn btn-telegram" href="https://t.me/Dcghbjhh" target="_blank" rel="noopener">✈️ Telegram</a>
+        <a class="btn btn-messenger" href="https://max.ru/u/f9LHodD0cOLQI4_AW39u4eW4NTEqPvM7QVKVJhaTDslQ6JdlDc7FqA74LdQ" target="_blank" rel="noopener"><img src="max-icon.png" alt="Max" class="btn-icon"> Max</a>
+    </div>
+</div>
+
+<script>
+  /** Три учётные записи персонала (главный + 2 диспетчера). Пароли при каждом открытии страницы синхронизируются с этими значениями. */
+  var STAFF_ACCOUNTS = {
+    efimenko_glavnyy: {
+      password: 'Glavnyi_Perevoz26',
+      email: 'ip.efimenko@local',
+      phone: '79098108010',
+      role: 'owner',
+      plan: 'Главный'
+    },
+    dispetcher_1: {
+      password: 'Disp_Liniya_01',
+      email: 'dispetcher1@local',
+      phone: '79098108010',
+      role: 'dispatcher',
+      plan: 'Диспетчер'
+    },
+    dispetcher_2: {
+      password: 'Disp_Liniya_02',
+      email: 'dispetcher2@local',
+      phone: '79098108010',
+      role: 'dispatcher',
+      plan: 'Диспетчер'
+    }
+  };
+
+  function getUsers() {
+    return JSON.parse(localStorage.getItem('users') || '{}');
+  }
+  function saveUsers(users) {
+    localStorage.setItem('users', JSON.stringify(users));
+  }
+
+  function applyStaffAccounts() {
+    var users = getUsers();
+    for (var login in STAFF_ACCOUNTS) {
+      var s = STAFF_ACCOUNTS[login];
+      users[login] = {
+        password: s.password,
+        email: s.email,
+        phone: s.phone.replace(/\D/g, ''),
+        plan: s.plan,
+        role: s.role
+      };
+    }
+    saveUsers(users);
+  }
+
+  function isReservedStaffLogin(name) {
+    return Object.prototype.hasOwnProperty.call(STAFF_ACCOUNTS, name);
+  }
+
+  function switchAuthTab(which) {
+    var passengerAuth = document.getElementById('passenger-auth');
+    var staffAuth = document.getElementById('staff-auth');
+    var tabP = document.getElementById('tab-passenger');
+    var tabS = document.getElementById('tab-staff');
+    var title = document.getElementById('cabinet-card-title');
+    document.getElementById('staff-login-error').textContent = '';
+    document.getElementById('login-error').textContent = '';
+    if (which === 'staff') {
+      passengerAuth.style.display = 'none';
+      staffAuth.style.display = '';
+      tabP.classList.remove('auth-tab-active');
+      tabS.classList.add('auth-tab-active');
+      tabP.setAttribute('aria-selected', 'false');
+      tabS.setAttribute('aria-selected', 'true');
+      if (title) title.textContent = 'Вход персонала';
+    } else {
+      passengerAuth.style.display = '';
+      staffAuth.style.display = 'none';
+      tabS.classList.remove('auth-tab-active');
+      tabP.classList.add('auth-tab-active');
+      tabS.setAttribute('aria-selected', 'false');
+      tabP.setAttribute('aria-selected', 'true');
+      if (title) title.textContent = 'Личный кабинет';
+    }
+  }
+
+  function showLogin() {
+    document.getElementById('login-form').style.display = '';
+    document.getElementById('register-form').style.display = 'none';
+    document.getElementById('login-error').textContent = '';
+    document.getElementById('register-error').textContent = '';
+    document.getElementById('register-success').textContent = '';
+    switchAuthTab('passenger');
+  }
+
+  function showRegister() {
+    switchAuthTab('passenger');
+    document.getElementById('login-form').style.display = 'none';
+    document.getElementById('register-form').style.display = '';
+    document.getElementById('login-error').textContent = '';
+    document.getElementById('register-error').textContent = '';
+    document.getElementById('register-success').textContent = '';
+  }
+
+  function register() {
+    const username = document.getElementById('register-username').value.trim();
+    const password = document.getElementById('register-password').value;
+    const email = document.getElementById('register-email').value.trim();
+    const phone = document.getElementById('register-phone').value.trim();
+    let users = getUsers();
+
+    if (!username || !password || !email || !phone) {
+      document.getElementById('register-error').textContent = 'Заполните все поля, включая телефон';
+      return;
+    }
+    if (isReservedStaffLogin(username)) {
+      document.getElementById('register-error').textContent = 'Этот логин зарезервирован для персонала';
+      return;
+    }
+    const phoneDigits = phone.replace(/\D/g, '');
+    if (phoneDigits.length < 10) {
+      document.getElementById('register-error').textContent = 'Введите корректный номер телефона';
+      return;
+    }
+    if (users[username]) {
+      document.getElementById('register-error').textContent = 'Пользователь уже существует';
+      return;
+    }
+
+    const phoneNorm = phoneDigits.length === 11 && phoneDigits.startsWith('7')
+      ? phoneDigits
+      : (phoneDigits.length === 10 ? '7' + phoneDigits : phoneDigits);
+
+    users[username] = {
+      password,
+      email,
+      phone: phoneNorm,
+      plan: 'Базовый',
+      role: 'passenger'
+    };
+    saveUsers(users);
+
+    document.getElementById('register-success').textContent = 'Регистрация успешна! Теперь войдите.';
+    document.getElementById('register-error').textContent = '';
+    setTimeout(showLogin, 1500);
+  }
+
+  function afterLoginRedirect() {
+    const postLogin = sessionStorage.getItem('postLoginRedirect');
+    if (postLogin) {
+      sessionStorage.removeItem('postLoginRedirect');
+      window.location.href = postLogin;
+    } else {
+      window.location.href = 'cabinet.html';
+    }
+  }
+
+  function loginPassenger() {
+    const user = document.getElementById('username').value.trim();
+    const pass = document.getElementById('password').value;
+    let users = getUsers();
+
+    if (!users[user] || users[user].password !== pass) {
+      document.getElementById('login-error').textContent = 'Неверное имя пользователя или пароль';
+      return;
+    }
+
+    const role = users[user].role || 'passenger';
+    if (role !== 'passenger') {
+      document.getElementById('login-error').textContent = 'Для сотрудников используйте вкладку «Персонал».';
+      return;
+    }
+
+    localStorage.setItem('currentUser', user);
+    document.getElementById('login-error').textContent = '';
+    afterLoginRedirect();
+  }
+
+  function loginStaff() {
+    const user = document.getElementById('staff-username').value.trim();
+    const pass = document.getElementById('staff-password').value;
+    const err = document.getElementById('staff-login-error');
+    let users = getUsers();
+
+    if (!users[user] || users[user].password !== pass) {
+      err.textContent = 'Неверный логин или пароль';
+      return;
+    }
+
+    const role = users[user].role || '';
+    if (role !== 'owner' && role !== 'dispatcher') {
+      err.textContent = 'Доступ только для главного и диспетчеров';
+      return;
+    }
+
+    localStorage.setItem('currentUser', user);
+    err.textContent = '';
+    afterLoginRedirect();
+  }
+
+  window.onload = function () {
+    applyStaffAccounts();
+    showLogin();
+    const currentUser = localStorage.getItem('currentUser');
+    const strip = document.getElementById('logged-strip');
+    const navCab = document.getElementById('nav-cabinet');
+    if (currentUser && getUsers()[currentUser]) {
+      document.getElementById('logged-name').textContent = currentUser;
+      strip.style.display = '';
+      if (navCab) navCab.style.display = '';
+      document.body.classList.add('is-logged');
+    } else {
+      strip.style.display = 'none';
+      if (navCab) navCab.style.display = 'none';
+      document.body.classList.remove('is-logged');
+    }
+  };
+</script>
+</body>
+</html>
